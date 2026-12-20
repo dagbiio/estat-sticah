@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadoras Clínicas – MFC</title>
+    <style>
+        /* Estilos básicos para visualização inicial */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0;
+            border-bottom: 2px solid #4a90e2;
+            margin-bottom: 30px;
+        }
+        h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .subtitle {
+            color: #7f8c8d;
+            font-size: 1.1rem;
+        }
+        main {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+        @media (min-width: 768px) {
+            main {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+        .calculator {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .calculator h2 {
+            color: #27ae60;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #34495e;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #3498db;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .result {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #ecf0f1;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            text-align: center;
+            display: none;
+        }
+        .result h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        #result-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #e74c3c;
+        }
+        .calculator-list {
+            background: white;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        .calculator-list h2 {
+            color: #8e44ad;
+            margin-bottom: 20px;
+        }
+        ul {
+            list-style-type: none;
+        }
+        li {
+            padding: 12px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+        li:last-child {
+            border-bottom: none;
+        }
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<!-- =========================================== -->
+<!-- FERRAMENTAS ESTATÍSTICAS DE PESQUISA       -->
+<!-- =========================================== -->
+
+<section class="category">
+    <h2>Estatística e desenho de estudos</h2>
+
+    <div class="calculator-card">
+        <h3>Bayesian Statistics I MultiCalc</h3>
+        <p>Cálculo bayesiano básico (prior, likelihood, posterior).</p>
+        <div class="input-group">
+            <label for="bayes_prior">Prior probability (0‑1):</label>
+            <input type="number" id="bayes_prior" step="0.01" min="0" max="1">
+        </div>
+        <div class="input-group">
+            <label for="bayes_likelihood">Likelihood (0‑1):</label>
+            <input type="number" id="bayes_likelihood" step="0.01" min="0" max="1">
+        </div>
+        <button onclick="calcBayesian1()">Calcular Posterior</button>
+        <div class="result" id="bayesian1_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Bayesian Statistics II MultiCalc</h3>
+        <p>Cálculo bayesiano com múltiplas hipóteses.</p>
+        <div class="input-group">
+            <label for="bayes2_priors">Priors (separados por vírgula):</label>
+            <input type="text" id="bayes2_priors" placeholder="0.3, 0.4, 0.3">
+        </div>
+        <div class="input-group">
+            <label for="bayes2_likelihoods">Likelihoods (separados por vírgula):</label>
+            <input type="text" id="bayes2_likelihoods" placeholder="0.8, 0.5, 0.2">
+        </div>
+        <button onclick="calcBayesian2()">Calcular Posteriores</button>
+        <div class="result" id="bayesian2_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Chi Square Analysis</h3>
+        <p>Cálculo do qui‑quadrado a partir de uma tabela 2×2.</p>
+        <table class="two-by-two">
+            <tr>
+                <td><input type="number" id="chi_a" placeholder="a" min="0"></td>
+                <td><input type="number" id="chi_b" placeholder="b" min="0"></td>
+            </tr>
+            <tr>
+                <td><input type="number" id="chi_c" placeholder="c" min="0"></td>
+                <td><input type="number" id="chi_d" placeholder="d" min="0"></td>
+            </tr>
+        </table>
+        <button onclick="calcChiSquare()">Calcular χ²</button>
+        <div class="result" id="chi_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Confidence Interval of a Binomial Proportion</h3>
+        <p>Intervalo de confiança para uma proporção binomial (método de Wald).</p>
+        <div class="input-group">
+            <label for="binomial_success">Successes (x):</label>
+            <input type="number" id="binomial_success" min="0">
+        </div>
+        <div class="input-group">
+            <label for="binomial_total">Total trials (n):</label>
+            <input type="number" id="binomial_total" min="1">
+        </div>
+        <div class="input-group">
+            <label for="binomial_confidence">Confidence level (0‑1):</label>
+            <input type="number" id="binomial_confidence" step="0.01" min="0.01" max="0.99" value="0.95">
+        </div>
+        <button onclick="calcBinomialCI()">Calcular IC</button>
+        <div class="result" id="binomial_ci_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Confidence Interval of a Difference Between Proportions</h3>
+        <p>IC para a diferença entre duas proporções independentes.</p>
+        <div class="input-group">
+            <label for="diffprop_x1">Successes group 1:</label>
+            <input type="number" id="diffprop_x1" min="0">
+        </div>
+        <div class="input-group">
+            <label for="diffprop_n1">Total group 1:</label>
+            <input type="number" id="diffprop_n1" min="1">
+        </div>
+        <div class="input-group">
+            <label for="diffprop_x2">Successes group 2:</label>
+            <input type="number" id="diffprop_x2" min="0">
+        </div>
+        <div class="input-group">
+            <label for="diffprop_n2">Total group 2:</label>
+            <input type="number" id="diffprop_n2" min="1">
+        </div>
+        <button onclick="calcDiffPropCI()">Calcular IC da Diferença</button>
+        <div class="result" id="diffprop_ci_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Confidence Interval of a Ratio of Proportions</h3>
+        <p>IC para a razão de duas proporções (risco relativo).</p>
+        <div class="input-group">
+            <label for="ratioprop_x1">Successes group 1:</label>
+            <input type="number" id="ratioprop_x1" min="0">
+        </div>
+        <div class="input-group">
+            <label for="ratioprop_n1">Total group 1:</label>
+            <input type="number" id="ratioprop_n1" min="1">
+        </div>
+        <div class="input-group">
+            <label for="ratioprop_x2">Successes group 2:</label>
+            <input type="number" id="ratioprop_x2" min="0">
+        </div>
+        <div class="input-group">
+            <label for="ratioprop_n2">Total group 2:</label>
+            <input type="number" id="ratioprop_n2" min="1">
+        </div>
+        <button onclick="calcRatioPropCI()">Calcular IC da Razão</button>
+        <div class="result" id="ratioprop_ci_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Confidence Interval of a Ratio of Ratios</h3>
+        <p>IC para a razão de duas odds ratios.</p>
+        <p><em>Implementação avançada; placeholder.</em></p>
+        <button onclick="alert('Função a ser implementada')">Calcular</button>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Confidence Interval of a Survey</h3>
+        <p>IC para uma proporção de survey com correção de população finita.</p>
+        <div class="input-group">
+            <label for="survey_prop">Proporção amostral (0‑1):</label>
+            <input type="number" id="survey_prop" step="0.01" min="0" max="1">
+        </div>
+        <div class="input-group">
+            <label for="survey_n">Tamanho da amostra (n):</label>
+            <input type="number" id="survey_n" min="1">
+        </div>
+        <div class="input-group">
+            <label for="survey_pop">Tamanho da população (N):</label>
+            <input type="number" id="survey_pop" min="1">
+        </div>
+        <button onclick="calcSurveyCI()">Calcular IC do Survey</button>
+        <div class="result" id="survey_ci_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Survey Sample Size</h3>
+        <p>Tamanho amostral para uma pesquisa proporcional.</p>
+        <div class="input-group">
+            <label for="ss_prop">Proporção esperada (0‑1):</label>
+            <input type="number" id="ss_prop" step="0.01" min="0" max="1" value="0.5">
+        </div>
+        <div class="input-group">
+            <label for="ss_margin">Margem de erro (0‑1):</label>
+            <input type="number" id="ss_margin" step="0.01" min="0" max="1" value="0.05">
+        </div>
+        <div class="input-group">
+            <label for="ss_conf">Nível de confiança (0‑1):</label>
+            <input type="number" id="ss_conf" step="0.01" min="0.01" max="0.99" value="0.95">
+        </div>
+        <button onclick="calcSampleSize()">Calcular Tamanho Amostral</button>
+        <div class="result" id="ss_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Survey Sample Size with Population Correction</h3>
+        <p>Tamanho amostral com correção para população finita.</p>
+        <div class="input-group">
+            <label for="ssc_prop">Proporção esperada:</label>
+            <input type="number" id="ssc_prop" step="0.01" min="0" max="1" value="0.5">
+        </div>
+        <div class="input-group">
+            <label for="ssc_margin">Margem de erro:</label>
+            <input type="number" id="ssc_margin" step="0.01" min="0" max="1" value="0.05">
+        </div>
+        <div class="input-group">
+            <label for="ssc_conf">Nível de confiança:</label>
+            <input type="number" id="ssc_conf" step="0.01" min="0.01" max="0.99" value="0.95">
+        </div>
+        <div class="input-group">
+            <label for="ssc_pop">Tamanho da população (N):</label>
+            <input type="number" id="ssc_pop" min="1">
+        </div>
+        <button onclick="calcSampleSizeCorrected()">Calcular Tamanho Corrigido</button>
+        <div class="result" id="ssc_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Kappa Measurement of Inter‑observer Agreement</h3>
+        <p>Cálculo do kappa (Bennett, Cohen, Scott) a partir de uma tabela 2×2.</p>
+        <table class="two-by-two">
+            <tr>
+                <td><input type="number" id="kappa_aa" placeholder="a" min="0"></td>
+                <td><input type="number" id="kappa_ab" placeholder="b" min="0"></td>
+            </tr>
+            <tr>
+                <td><input type="number" id="kappa_ba" placeholder="c" min="0"></td>
+                <td><input type="number" id="kappa_bb" placeholder="d" min="0"></td>
+            </tr>
+        </table>
+        <button onclick="calcKappa()">Calcular Kappa</button>
+        <div class="result" id="kappa_result"></div>
+    </div>
+</section>
+
+<section class="category">
+    <h2>Desempenho de testes diagnósticos</h2>
+
+    <div class="calculator-card">
+        <h3>Sensitivity of a Test</h3>
+        <p>Sensibilidade = VP / (VP + FN).</p>
+        <div class="input-group">
+            <label for="sens_vp">Verdadeiros positivos (VP):</label>
+            <input type="number" id="sens_vp" min="0">
+        </div>
+        <div class="input-group">
+            <label for="sens_fn">Falsos negativos (FN):</label>
+            <input type="number" id="sens_fn" min="0">
+        </div>
+        <button onclick="calcSensitivity()">Calcular Sensibilidade</button>
+        <div class="result" id="sens_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Specificity of a Test</h3>
+        <p>Especificidade = VN / (VN + FP).</p>
+        <div class="input-group">
+            <label for="spec_vn">Verdadeiros negativos (VN):</label>
+            <input type="number" id="spec_vn" min="0">
+        </div>
+        <div class="input-group">
+            <label for="spec_fp">Falsos positivos (FP):</label>
+            <input type="number" id="spec_fp" min="0">
+        </div>
+        <button onclick="calcSpecificity()">Calcular Especificidade</button>
+        <div class="result" id="spec_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Positive Predictive Value from Raw Data</h3>
+        <p>PPV = VP / (VP + FP).</p>
+        <div class="input-group">
+            <label for="ppv_vp">VP:</label>
+            <input type="number" id="ppv_vp" min="0">
+        </div>
+        <div class="input-group">
+            <label for="ppv_fp">FP:</label>
+            <input type="number" id="ppv_fp" min="0">
+        </div>
+        <button onclick="calcPPV()">Calcular PPV</button>
+        <div class="result" id="ppv_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Negative Predictive Value from Raw Data</h3>
+        <p>NPV = VN / (VN + FN).</p>
+        <div class="input-group">
+            <label for="npv_vn">VN:</label>
+            <input type="number" id="npv_vn" min="0">
+        </div>
+        <div class="input-group">
+            <label for="npv_fn">FN:</label>
+            <input type="number" id="npv_fn" min="0">
+        </div>
+        <button onclick="calcNPV()">Calcular NPV</button>
+        <div class="result" id="npv_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Overall Accuracy of a Test from Raw Data</h3>
+        <p>Acurácia = (VP + VN) / total.</p>
+        <div class="input-group">
+            <label for="acc_vp">VP:</label>
+            <input type="number" id="acc_vp" min="0">
+        </div>
+        <div class="input-group">
+            <label for="acc_vn">VN:</label>
+            <input type="number" id="acc_vn" min="0">
+        </div>
+        <div class="input-group">
+            <label for="acc_fp">FP:</label>
+            <input type="number" id="acc_fp" min="0">
+        </div>
+        <div class="input-group">
+            <label for="acc_fn">FN:</label>
+            <input type="number" id="acc_fn" min="0">
+        </div>
+        <button onclick="calcAccuracy()">Calcular Acurácia</button>
+        <div class="result" id="acc_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Likelihood Ratio of Positive from Raw Data</h3>
+        <p>LR+ = Sensibilidade / (1 – Especificidade).</p>
+        <div class="input-group">
+            <label for="lrpos_vp">VP:</label>
+            <input type="number" id="lrpos_vp" min="0">
+        </div>
+        <div class="input-group">
+            <label for="lrpos_fn">FN:</label>
+            <input type="number" id="lrpos_fn" min="0">
+        </div>
+        <div class="input-group">
+            <label for="lrpos_fp">FP:</label>
+            <input type="number" id="lrpos_fp" min="0">
+        </div>
+        <div class="input-group">
+            <label for="lrpos_vn">VN:</label>
+            <input type="number" id="lrpos_vn" min="0">
+        </div>
+        <button onclick="calcLRPos()">Calcular LR+</button>
+        <div class="result" id="lrpos_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Likelihood Ratio of Negative from Raw Data</h3>
+        <p>LR- = (1 – Sensibilidade) / Especificidade.</p>
+        <div class="input-group">
+            <label for="lrneg_vp">VP:</label>
+            <input type="number" id="lrneg_vp" min="0">
+        </div>
+        <div class="input-group">
+            <label for="lrneg_fn">FN:</label>
+            <input type="number" id="lrneg_fn" min="0">
+        </div>
+        <div class="input-group">
+            <label for="lrneg_fp">FP:</label>
+            <input type="number" id="lrneg_fp" min="0">
+        </div>
+        <div class="input-group">
+            <label for="lrneg_vn">VN:</label>
+            <input type="number" id="lrneg_vn" min="0">
+        </div>
+        <button onclick="calcLRNeg()">Calcular LR-</button>
+        <div class="result" id="lrneg_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>Prevalence of a Finding or Disease from Test Data</h3>
+        <p>Prevalência = (VP + FN) / total.</p>
+        <div class="input-group">
+            <label for="prev_vp">VP:</label>
+            <input type="number" id="prev_vp" min="0">
+        </div>
+        <div class="input-group">
+            <label for="prev_fn">FN:</label>
+            <input type="number" id="prev_fn" min="0">
+        </div>
+        <div class="input-group">
+            <label for="prev_fp">FP:</label>
+            <input type="number" id="prev_fp" min="0">
+        </div>
+        <div class="input-group">
+            <label for="prev_vn">VN:</label>
+            <input type="number" id="prev_vn" min="0">
+        </div>
+        <button onclick="calcPrevalence()">Calcular Prevalência</button>
+        <div class="result" id="prev_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>True Positive Ratio from Sensitivity and Prevalence</h3>
+        <p>TPR = Sensibilidade × Prevalência.</p>
+        <div class="input-group">
+            <label for="tpr_sens">Sensibilidade (0‑1):</label>
+            <input type="number" id="tpr_sens" step="0.01" min="0" max="1">
+        </div>
+        <div class="input-group">
+            <label for="tpr_prev">Prevalência (0‑1):</label>
+            <input type="number" id="tpr_prev" step="0.01" min="0" max="1">
+        </div>
+        <button onclick="calcTPR()">Calcular TPR</button>
+        <div class="result" id="tpr_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>True Negative Ratio from Specificity and Prevalence</h3>
+        <p>TNR = Especificidade × (1 – Prevalência).</p>
+        <div class="input-group">
+            <label for="tnr_spec">Especificidade (0‑1):</label>
+            <input type="number" id="tnr_spec" step="0.01" min="0" max="1">
+        </div>
+        <div class="input-group">
+            <label for="tnr_prev">Prevalência (0‑1):</label>
+            <input type="number" id="tnr_prev" step="0.01" min="0" max="1">
+        </div>
+        <button onclick="calcTNR()">Calcular TNR</button>
+        <div class="result" id="tnr_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>False Positive Rate from Specificity and Prevalence</h3>
+        <p>FPR = (1 – Especificidade) × (1 – Prevalência).</p>
+        <div class="input-group">
+            <label for="fpr_spec">Especificidade (0‑1):</label>
+            <input type="number" id="fpr_spec" step="0.01" min="0" max="1">
+        </div>
+        <div class="input-group">
+            <label for="fpr_prev">Prevalência (0‑1):</label>
+            <input type="number" id="fpr_prev" step="0.01" min="0" max="1">
+        </div>
+        <button onclick="calcFPR()">Calcular FPR</button>
+        <div class="result" id="fpr_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>False Positive Ratio from Specificity and Prevalence</h3>
+        <p>FPR = (1 – Especificidade) × (1 – Prevalência).</p>
+        <div class="input-group">
+            <label for="fpr2_spec">Especificidade (0‑1):</label>
+            <input type="number" id="fpr2_spec" step="0.01" min="0" max="1">
+        </div>
+        <div class="input-group">
+            <label for="fpr2_prev">Prevalência (0‑1):</label>
+            <input type="number" id="fpr2_prev" step="0.01" min="0" max="1">
+        </div>
+        <button onclick="calcFPR2()">Calcular FPR</button>
+        <div class="result" id="fpr2_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>False Negative Rate from Sensitivity and Prevalence</h3>
+        <p>FNR = (1 – Sensibilidade) × Prevalência.</p>
+        <div class="input-group">
+            <label for="fnr_sens">Sensibilidade (0‑1):</label>
+            <input type="number" id="fnr_sens" step="0.01" min="0" max="1">
+        </div>
+        <div class="input-group">
+            <label for="fnr_prev">Prevalência (0‑1):</label>
+            <input type="number" id="fnr_prev" step="0.01" min="0" max="1">
+        </div>
+        <button onclick="calcFNR()">Calcular FNR</button>
+        <div class="result" id="fnr_result"></div>
+    </div>
+
+    <div class="calculator-card">
+        <h3>False Negative Ratio from Sensitivity and Prevalence</h3>
+        <p>FNR = (1 – Sensibilidade) × Prevalência.</p>
+        <div class="input-group">
+            <label for="fnr2_sens">Sensibilidade (0‑1):</label>
+            <input type="number" id="fnr2_sens" step="0.01" min="0" max="1">
+        </div>
+        <div class="input-group">
+            <label for="fnr2_prev">Prevalência (0‑1):</label>
+            <input type="number" id="fnr2_prev" step="0.01" min="0" max="1">
+        </div>
+        <button onclick="calcFNR2()">Calcular FNR</button>
+        <div class="result" id="fnr2_result"></div>
+    </div>
+</section>
