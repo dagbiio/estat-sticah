@@ -230,3 +230,51 @@ footer {
     color: #7f8c8d;
     font-size: 0.9rem;
 }
+/* ===== ESTILOS PARA A CALCULADORA DE TESTES DIAGNÓSTICOS ===== */
+
+.hint {
+    font-size: 0.9rem;
+    color: #7f8c8d;
+    margin-top: 8px;
+}
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-top: 25px;
+}
+
+.result-card {
+    background: #f8f9fa;
+    border-left: 4px solid #3498db;
+    padding: 18px;
+    border-radius: 6px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.result-card h5 {
+    color: #2c3e50;
+    margin-bottom: 8px;
+    font-size: 1.1rem;
+}
+
+.result-card .formula {
+    font-family: 'Consolas', monospace;
+    font-size: 0.9rem;
+    color: #e74c3c;
+    margin-bottom: 10px;
+}
+
+.result-card .value {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #27ae60;
+    margin: 10px 0;
+}
+
+.result-card .interpretation {
+    font-size: 0.95rem;
+    color: #555;
+    line-height: 1.4;
+}
