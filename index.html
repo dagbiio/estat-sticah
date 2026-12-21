@@ -211,249 +211,113 @@
     </div>
 </section>
 
-<section class="category">
-    <h2>Desempenho de testes diagnósticos</h2>
-
+    <section class="category">
+    <h2>Testes Diagnósticos</h2>
+    
     <div class="calculator-card">
-        <h3>Sensitivity of a Test</h3>
-        <p>Sensibilidade = VP / (VP + FN).</p>
+        <h3>Abordagem Diagnóstica – Calculadora Completa</h3>
+        <p>
+            Insira os valores da tabela 2×2 (A, B, C, D) e veja todas as propriedades do teste calculadas instantaneamente.
+        </p>
+        
+        <!-- TABELA 2×2 EDITÁVEL -->
         <div class="input-group">
-            <label for="sens_vp">Verdadeiros positivos (VP):</label>
-            <input type="number" id="sens_vp" min="0">
+            <label>Tabela 2×2 (valores absolutos)</label>
+            <table class="two-by-two">
+                <tr>
+                    <td></td>
+                    <td><strong>Doentes</strong><br>(A + C)</td>
+                    <td><strong>Não Doentes</strong><br>(B + D)</td>
+                </tr>
+                <tr>
+                    <td><strong>Teste Positivo</strong><br>(A + B)</td>
+                    <td><input type="number" min="0" id="A" placeholder="A (VP)" value="50"></td>
+                    <td><input type="number" min="0" id="B" placeholder="B (FP)" value="8"></td>
+                </tr>
+                <tr>
+                    <td><strong>Teste Negativo</strong><br>(C + D)</td>
+                    <td><input type="number" min="0" id="C" placeholder="C (FN)" value="20"></td>
+                    <td><input type="number" min="0" id="D" placeholder="D (VN)" value="80"></td>
+                </tr>
+            </table>
+            <p class="hint">A = Verdadeiros Positivos, B = Falsos Positivos, C = Falsos Negativos, D = Verdadeiros Negativos.</p>
         </div>
+        
+        <!-- BOTÃO DE CALCULAR -->
         <div class="input-group">
-            <label for="sens_fn">Falsos negativos (FN):</label>
-            <input type="number" id="sens_fn" min="0">
+            <button onclick="calculateAllDiagnostics()">Calcular todas as métricas</button>
         </div>
-        <button onclick="calcSensitivity()">Calcular Sensibilidade</button>
-        <div class="result" id="sens_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>Specificity of a Test</h3>
-        <p>Especificidade = VN / (VN + FP).</p>
-        <div class="input-group">
-            <label for="spec_vn">Verdadeiros negativos (VN):</label>
-            <input type="number" id="spec_vn" min="0">
+        
+        <!-- PAINEL DE RESULTADOS (aparece após calcular) -->
+        <div id="diagnostic-results" style="display:none;">
+            <h4>Resultados do Teste Diagnóstico</h4>
+            
+            <div class="results-grid">
+                <!-- Sensibilidade -->
+                <div class="result-card">
+                    <h5>Sensibilidade (Taxa de VP)</h5>
+                    <p class="formula">A / (A + C)</p>
+                    <p class="value" id="sens-value">–</p>
+                    <p class="interpretation" id="sens-interpret"></p>
+                </div>
+                
+                <!-- Especificidade -->
+                <div class="result-card">
+                    <h5>Especificidade (Taxa de VN)</h5>
+                    <p class="formula">D / (B + D)</p>
+                    <p class="value" id="spec-value">–</p>
+                    <p class="interpretation" id="spec-interpret"></p>
+                </div>
+                
+                <!-- Acurácia -->
+                <div class="result-card">
+                    <h5>Acurácia Global</h5>
+                    <p class="formula">(A + D) / (A + B + C + D)</p>
+                    <p class="value" id="acc-value">–</p>
+                    <p class="interpretation" id="acc-interpret"></p>
+                </div>
+                
+                <!-- Valor Preditivo Positivo -->
+                <div class="result-card">
+                    <h5>Valor Preditivo Positivo (VPP)</h5>
+                    <p class="formula">A / (A + B)</p>
+                    <p class="value" id="vpp-value">–</p>
+                    <p class="interpretation" id="vpp-interpret"></p>
+                </div>
+                
+                <!-- Valor Preditivo Negativo -->
+                <div class="result-card">
+                    <h5>Valor Preditivo Negativo (VPN)</h5>
+                    <p class="formula">D / (C + D)</p>
+                    <p class="value" id="vpn-value">–</p>
+                    <p class="interpretation" id="vpn-interpret"></p>
+                </div>
+                
+                <!-- Razão de Verossimilhança Positiva -->
+                <div class="result-card">
+                    <h5>Razão de Verossimilhança Positiva (LR+)</h5>
+                    <p class="formula">Sens / (1 – Espec)</p>
+                    <p class="value" id="lr-plus-value">–</p>
+                    <p class="interpretation" id="lr-plus-interpret"></p>
+                </div>
+                
+                <!-- Razão de Verossimilhança Negativa -->
+                <div class="result-card">
+                    <h5>Razão de Verossimilhança Negativa (LR–)</h5>
+                    <p class="formula">(1 – Sens) / Espec</p>
+                    <p class="value" id="lr-minus-value">–</p>
+                    <p class="interpretation" id="lr-minus-interpret"></p>
+                </div>
+            </div>
+            
+            <!-- BOTÃO PARA COPIAR TODOS OS RESULTADOS -->
+            <div class="result-area">
+                <button class="copy-btn" onclick="copyAllDiagnosticResults()">Copiar todos os resultados</button>
+                <div class="result-output">
+                    <span id="full-results-text"></span>
+                </div>
+            </div>
         </div>
-        <div class="input-group">
-            <label for="spec_fp">Falsos positivos (FP):</label>
-            <input type="number" id="spec_fp" min="0">
-        </div>
-        <button onclick="calcSpecificity()">Calcular Especificidade</button>
-        <div class="result" id="spec_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>Positive Predictive Value from Raw Data</h3>
-        <p>PPV = VP / (VP + FP).</p>
-        <div class="input-group">
-            <label for="ppv_vp">VP:</label>
-            <input type="number" id="ppv_vp" min="0">
-        </div>
-        <div class="input-group">
-            <label for="ppv_fp">FP:</label>
-            <input type="number" id="ppv_fp" min="0">
-        </div>
-        <button onclick="calcPPV()">Calcular PPV</button>
-        <div class="result" id="ppv_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>Negative Predictive Value from Raw Data</h3>
-        <p>NPV = VN / (VN + FN).</p>
-        <div class="input-group">
-            <label for="npv_vn">VN:</label>
-            <input type="number" id="npv_vn" min="0">
-        </div>
-        <div class="input-group">
-            <label for="npv_fn">FN:</label>
-            <input type="number" id="npv_fn" min="0">
-        </div>
-        <button onclick="calcNPV()">Calcular NPV</button>
-        <div class="result" id="npv_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>Overall Accuracy of a Test from Raw Data</h3>
-        <p>Acurácia = (VP + VN) / total.</p>
-        <div class="input-group">
-            <label for="acc_vp">VP:</label>
-            <input type="number" id="acc_vp" min="0">
-        </div>
-        <div class="input-group">
-            <label for="acc_vn">VN:</label>
-            <input type="number" id="acc_vn" min="0">
-        </div>
-        <div class="input-group">
-            <label for="acc_fp">FP:</label>
-            <input type="number" id="acc_fp" min="0">
-        </div>
-        <div class="input-group">
-            <label for="acc_fn">FN:</label>
-            <input type="number" id="acc_fn" min="0">
-        </div>
-        <button onclick="calcAccuracy()">Calcular Acurácia</button>
-        <div class="result" id="acc_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>Likelihood Ratio of Positive from Raw Data</h3>
-        <p>LR+ = Sensibilidade / (1 – Especificidade).</p>
-        <div class="input-group">
-            <label for="lrpos_vp">VP:</label>
-            <input type="number" id="lrpos_vp" min="0">
-        </div>
-        <div class="input-group">
-            <label for="lrpos_fn">FN:</label>
-            <input type="number" id="lrpos_fn" min="0">
-        </div>
-        <div class="input-group">
-            <label for="lrpos_fp">FP:</label>
-            <input type="number" id="lrpos_fp" min="0">
-        </div>
-        <div class="input-group">
-            <label for="lrpos_vn">VN:</label>
-            <input type="number" id="lrpos_vn" min="0">
-        </div>
-        <button onclick="calcLRPos()">Calcular LR+</button>
-        <div class="result" id="lrpos_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>Likelihood Ratio of Negative from Raw Data</h3>
-        <p>LR- = (1 – Sensibilidade) / Especificidade.</p>
-        <div class="input-group">
-            <label for="lrneg_vp">VP:</label>
-            <input type="number" id="lrneg_vp" min="0">
-        </div>
-        <div class="input-group">
-            <label for="lrneg_fn">FN:</label>
-            <input type="number" id="lrneg_fn" min="0">
-        </div>
-        <div class="input-group">
-            <label for="lrneg_fp">FP:</label>
-            <input type="number" id="lrneg_fp" min="0">
-        </div>
-        <div class="input-group">
-            <label for="lrneg_vn">VN:</label>
-            <input type="number" id="lrneg_vn" min="0">
-        </div>
-        <button onclick="calcLRNeg()">Calcular LR-</button>
-        <div class="result" id="lrneg_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>Prevalence of a Finding or Disease from Test Data</h3>
-        <p>Prevalência = (VP + FN) / total.</p>
-        <div class="input-group">
-            <label for="prev_vp">VP:</label>
-            <input type="number" id="prev_vp" min="0">
-        </div>
-        <div class="input-group">
-            <label for="prev_fn">FN:</label>
-            <input type="number" id="prev_fn" min="0">
-        </div>
-        <div class="input-group">
-            <label for="prev_fp">FP:</label>
-            <input type="number" id="prev_fp" min="0">
-        </div>
-        <div class="input-group">
-            <label for="prev_vn">VN:</label>
-            <input type="number" id="prev_vn" min="0">
-        </div>
-        <button onclick="calcPrevalence()">Calcular Prevalência</button>
-        <div class="result" id="prev_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>True Positive Ratio from Sensitivity and Prevalence</h3>
-        <p>TPR = Sensibilidade × Prevalência.</p>
-        <div class="input-group">
-            <label for="tpr_sens">Sensibilidade (0‑1):</label>
-            <input type="number" id="tpr_sens" step="0.01" min="0" max="1">
-        </div>
-        <div class="input-group">
-            <label for="tpr_prev">Prevalência (0‑1):</label>
-            <input type="number" id="tpr_prev" step="0.01" min="0" max="1">
-        </div>
-        <button onclick="calcTPR()">Calcular TPR</button>
-        <div class="result" id="tpr_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>True Negative Ratio from Specificity and Prevalence</h3>
-        <p>TNR = Especificidade × (1 – Prevalência).</p>
-        <div class="input-group">
-            <label for="tnr_spec">Especificidade (0‑1):</label>
-            <input type="number" id="tnr_spec" step="0.01" min="0" max="1">
-        </div>
-        <div class="input-group">
-            <label for="tnr_prev">Prevalência (0‑1):</label>
-            <input type="number" id="tnr_prev" step="0.01" min="0" max="1">
-        </div>
-        <button onclick="calcTNR()">Calcular TNR</button>
-        <div class="result" id="tnr_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>False Positive Rate from Specificity and Prevalence</h3>
-        <p>FPR = (1 – Especificidade) × (1 – Prevalência).</p>
-        <div class="input-group">
-            <label for="fpr_spec">Especificidade (0‑1):</label>
-            <input type="number" id="fpr_spec" step="0.01" min="0" max="1">
-        </div>
-        <div class="input-group">
-            <label for="fpr_prev">Prevalência (0‑1):</label>
-            <input type="number" id="fpr_prev" step="0.01" min="0" max="1">
-        </div>
-        <button onclick="calcFPR()">Calcular FPR</button>
-        <div class="result" id="fpr_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>False Positive Ratio from Specificity and Prevalence</h3>
-        <p>FPR = (1 – Especificidade) × (1 – Prevalência).</p>
-        <div class="input-group">
-            <label for="fpr2_spec">Especificidade (0‑1):</label>
-            <input type="number" id="fpr2_spec" step="0.01" min="0" max="1">
-        </div>
-        <div class="input-group">
-            <label for="fpr2_prev">Prevalência (0‑1):</label>
-            <input type="number" id="fpr2_prev" step="0.01" min="0" max="1">
-        </div>
-        <button onclick="calcFPR2()">Calcular FPR</button>
-        <div class="result" id="fpr2_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>False Negative Rate from Sensitivity and Prevalence</h3>
-        <p>FNR = (1 – Sensibilidade) × Prevalência.</p>
-        <div class="input-group">
-            <label for="fnr_sens">Sensibilidade (0‑1):</label>
-            <input type="number" id="fnr_sens" step="0.01" min="0" max="1">
-        </div>
-        <div class="input-group">
-            <label for="fnr_prev">Prevalência (0‑1):</label>
-            <input type="number" id="fnr_prev" step="0.01" min="0" max="1">
-        </div>
-        <button onclick="calcFNR()">Calcular FNR</button>
-        <div class="result" id="fnr_result"></div>
-    </div>
-
-    <div class="calculator-card">
-        <h3>False Negative Ratio from Sensitivity and Prevalence</h3>
-        <p>FNR = (1 – Sensibilidade) × Prevalência.</p>
-        <div class="input-group">
-            <label for="fnr2_sens">Sensibilidade (0‑1):</label>
-            <input type="number" id="fnr2_sens" step="0.01" min="0" max="1">
-        </div>
-        <div class="input-group">
-            <label for="fnr2_prev">Prevalência (0‑1):</label>
-            <input type="number" id="fnr2_prev" step="0.01" min="0" max="1">
-        </div>
-        <button onclick="calcFNR2()">Calcular FNR</button>
-        <div class="result" id="fnr2_result"></div>
     </div>
 </section>
     
