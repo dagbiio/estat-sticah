@@ -276,3 +276,75 @@ function calcFNR2() {
     const fnr = (1 - sens) * prev;
     document.getElementById('fnr2_result').innerHTML = `FNR = ${fnr.toFixed(4)}`;
 }
+// ===== FUNÇÕES DE CÓPIA E REORGANIZAÇÃO DA INTERFACE =====
+
+function copyResult(elementId, event) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    const textToCopy = element.innerText || element.textContent;
+    if (!textToCopy.trim()) {
+        alert('Nada para copiar.');
+        return;
+    }
+    navigator.clipboard.writeText(textToCopy)
+        .then(() => {
+            const btn = event.target;
+            const originalText = btn.textContent;
+            btn.textContent = 'Copiado!';
+            setTimeout(() => { btn.textContent = originalText; }, 2000);
+        })
+        .catch(err => {
+            console.error('Erro ao copiar: ', err);
+            alert('Não foi possível copiar. Se o site não for HTTPS, essa funcionalidade pode não estar disponível.');
+        });
+}
+
+function initResultAreas() {
+    document.querySelectorAll('.calculator-card').forEach(card => {
+        const button = card.querySelector('button:last-of-type');
+        const resultDiv = card.querySelector('.result');
+        if (!button || !resultDiv) return;
+
+        // Criar container result-area
+        const resultArea = document.createElement('div');
+        resultArea.className = 'result-area';
+
+        // Inserir result-area antes do button (button e resultDiv são irmãos)
+        button.parentNode.insertBefore(resultArea, button);
+
+        // Mover button para resultArea
+        resultArea.appendChild(button);
+
+        // Criar result-output
+        const resultOutput = document.createElement('div');
+        resultOutput.className = 'result-output';
+
+        // Criar span para o resultado com o mesmo id
+        const resultSpan = document.createElement('span');
+        resultSpan.id = resultDiv.id;
+        resultSpan.className = 'result-text';
+
+        // Botão de cópia
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'copy-btn';
+        copyBtn.textContent = 'Copiar';
+        copyBtn.onclick = (e) => copyResult(resultSpan.id, e);
+
+        // Montar result-output
+        resultOutput.appendChild(resultSpan);
+        resultOutput.appendChild(copyBtn);
+
+        // Adicionar result-output ao resultArea
+        resultArea.appendChild(resultOutput);
+
+        // Remover a div .result original
+        resultDiv.remove();
+    });
+}
+
+// Executar depois que o DOM estiver carregado
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initResultAreas);
+} else {
+    initResultAreas();
+}
