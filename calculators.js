@@ -348,3 +348,101 @@ if (document.readyState === 'loading') {
 } else {
     initResultAreas();
 }
+// ===== FUNÇÃO PRINCIPAL: CALCULA TODAS AS MÉTRICAS =====
+function calculateAllDiagnostics() {
+    // Obter valores da tabela 2×2
+    const A = parseInt(document.getElementById('A').value) || 0;
+    const B = parseInt(document.getElementById('B').value) || 0;
+    const C = parseInt(document.getElementById('C').value) || 0;
+    const D = parseInt(document.getElementById('D').value) || 0;
+    
+    // Cálculos básicos
+    const sens = A / (A + C);
+    const spec = D / (B + D);
+    const acc = (A + D) / (A + B + C + D);
+    const vpp = A / (A + B);
+    const vpn = D / (C + D);
+    const lrPlus = sens / (1 - spec);
+    const lrMinus = (1 - sens) / spec;
+    
+    // Exibir os valores (com 4 casas decimais)
+    document.getElementById('sens-value').textContent = sens.toFixed(4);
+    document.getElementById('spec-value').textContent = spec.toFixed(4);
+    document.getElementById('acc-value').textContent = acc.toFixed(4);
+    document.getElementById('vpp-value').textContent = vpp.toFixed(4);
+    document.getElementById('vpn-value').textContent = vpn.toFixed(4);
+    document.getElementById('lr-plus-value').textContent = lrPlus.toFixed(4);
+    document.getElementById('lr-minus-value').textContent = lrMinus.toFixed(4);
+    
+    // Gerar interpretações (opcional)
+    document.getElementById('sens-interpret').textContent = 
+        sens >= 0.9 ? 'Excelente para descartar a doença (alta sensibilidade).' :
+        sens >= 0.7 ? 'Boa capacidade de detectar doentes.' :
+        'Moderada/baixa capacidade de detectar doentes.';
+    
+    document.getElementById('spec-interpret').textContent = 
+        spec >= 0.9 ? 'Excelente para confirmar a doença (alta especificidade).' :
+        spec >= 0.7 ? 'Boa capacidade de excluir não doentes.' :
+        'Moderada/baixa capacidade de excluir não doentes.';
+    
+    document.getElementById('acc-interpret').textContent = 
+        `O teste acerta ${(acc*100).toFixed(1)}% de todos os casos.`;
+    
+    document.getElementById('vpp-interpret').textContent = 
+        `Probabilidade de doença dado teste positivo: ${(vpp*100).toFixed(1)}%.`;
+    
+    document.getElementById('vpn-interpret').textContent = 
+        `Probabilidade de não doença dado teste negativo: ${(vpn*100).toFixed(1)}%.`;
+    
+    document.getElementById('lr-plus-interpret').textContent = 
+        lrPlus > 10 ? 'Grande aumento na probabilidade pós‑teste.' :
+        lrPlus > 5 ? 'Aumento moderado na probabilidade pós‑teste.' :
+        lrPlus > 2 ? 'Pequeno aumento na probabilidade pós‑teste.' :
+        'Aumento trivial na probabilidade pós‑teste.';
+    
+    document.getElementById('lr-minus-interpret').textContent = 
+        lrMinus < 0.1 ? 'Grande diminuição na probabilidade pós‑teste.' :
+        lrMinus < 0.2 ? 'Diminuição moderada na probabilidade pós‑teste.' :
+        lrMinus < 0.5 ? 'Pequena diminuição na probabilidade pós‑teste.' :
+        'Diminuição trivial na probabilidade pós‑teste.';
+    
+    // Criar texto completo para cópia
+    const fullText = `TESTES DIAGNÓSTICOS
+A=${A}, B=${B}, C=${C}, D=${D}
+Sensibilidade: ${sens.toFixed(4)}
+Especificidade: ${spec.toFixed(4)}
+Acurácia: ${acc.toFixed(4)}
+VPP: ${vpp.toFixed(4)}
+VPN: ${vpn.toFixed(4)}
+LR+: ${lrPlus.toFixed(4)}
+LR-: ${lrMinus.toFixed(4)}`;
+    
+    document.getElementById('full-results-text').textContent = fullText;
+    
+    // Mostrar o painel de resultados
+    document.getElementById('diagnostic-results').style.display = 'block';
+}
+
+// ===== FUNÇÃO PARA COPIAR TODOS OS RESULTADOS =====
+function copyAllDiagnosticResults() {
+    const text = document.getElementById('full-results-text').textContent;
+    navigator.clipboard.writeText(text)
+        .then(() => {
+            const btn = document.querySelector('.copy-btn');
+            const original = btn.textContent;
+            btn.textContent = 'Copiado!';
+            setTimeout(() => { btn.textContent = original; }, 2000);
+        })
+        .catch(err => {
+            console.error('Erro ao copiar:', err);
+            alert('Não foi possível copiar.');
+        });
+}
+
+// ===== CALCULAR AUTOMATICAMENTE AO ALTERAR OS INPUTS (OPCIONAL) =====
+document.addEventListener('DOMContentLoaded', function() {
+    const inputs = document.querySelectorAll('#A, #B, #C, #D');
+    inputs.forEach(input => {
+        input.addEventListener('input', calculateAllDiagnostics);
+    });
+});
